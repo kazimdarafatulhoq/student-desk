@@ -49,6 +49,8 @@ No DI container. Forms create managers with `new`.
 
 If **Today's Collection** on the dashboard misses a just-printed receipt, run [`database/Alter_Fix_FeePayment_LocalDate.sql`](database/Alter_Fix_FeePayment_LocalDate.sql) (PaymentDate must be local `GETDATE()`, not UTC).
 
+If a receipt shows on **Today's Collection** but **Total Outstanding Due** did not fall, run [`database/Alter_Fix_Collect_DoublePost_Dues.sql`](database/Alter_Fix_Collect_DoublePost_Dues.sql) once (old collect posted invoice+payment together). New collects only post payment.
+
 Saves go through stored procedures: `usp_AdmitStudent`, `usp_UpdateStudent`, `usp_SetStudentStatus`, `usp_PostTuitionInvoice`, `usp_RecordFeePayment`, `usp_SaveClass`, `usp_SaveSection`.
 
 Dropdown sources: `usp_GetBloodGroups`, `usp_GetPaymentMethods`, `usp_GetUserRoles`.
