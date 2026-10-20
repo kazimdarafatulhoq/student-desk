@@ -115,19 +115,10 @@ namespace StudentManagement.BusinessLayer
             }
             else
             {
+                // Fee counter records PAYMENT only (ledger credit).
+                // Do NOT post a matching invoice/debit here — that cancelled dues reduction
+                // (debit 2500 + credit 2500 left NetDue unchanged).
                 var tbl = new tblFee();
-                if (request.TuitionAmount > 0 && request.FeePeriods.Count > 0)
-                {
-                    tbl.PostTuitionInvoice(request.StudentId, periods, request.TuitionAmount,
-                        "Tuition Fee", request.FineAmount, request.CollectedByUserId);
-                }
-
-                foreach (var fee in otherFees)
-                {
-                    tbl.PostTuitionInvoice(request.StudentId, periods, fee.Amount,
-                        fee.Name.Trim(), 0, request.CollectedByUserId);
-                }
-
                 var payment = tbl.RecordFeePayment(
                     request.StudentId, netPayable, request.PaymentMethod, periods,
                     request.FineAmount, request.WaiverAmount, request.TransactionRef,

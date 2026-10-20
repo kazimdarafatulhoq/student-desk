@@ -237,7 +237,7 @@ namespace StudentManagement.Desktop.Forms
             this.lblDuesTitle.Size = new System.Drawing.Size(130, 19);
             this.lblDuesTitle.TabIndex = 0;
             this.lblDuesTitle.Tag = "muted";
-            this.lblDuesTitle.Text = "Current Month Due";
+            this.lblDuesTitle.Text = "Total Outstanding Due";
             //
             // lblDues
             //

@@ -85,7 +85,8 @@ namespace StudentManagement.Desktop.Forms
                 lblCollectionHint.Text = stats.ReceiptsToday.ToString("N0") + " Counter Receipts";
 
                 lblDues.Text = "৳ " + stats.TotalReceivables.ToString("N0");
-                lblDueHint.Text = stats.FeeCollectionRatePct + "% Fee Collection Rate";
+                lblDueHint.Text = stats.FeeCollectionRatePct + "% students clear · Month collected ৳ "
+                    + stats.CollectionsThisMonth.ToString("N0");
 
                 lblEligible.Text = stats.ClearStudents.ToString("N0") + " / " + stats.ActiveStudents.ToString("N0");
                 lblEligibleHint.Text = stats.StudentsWithDues + " Students Dues Pending";
