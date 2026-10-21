@@ -68,6 +68,14 @@ namespace StudentManagement.Desktop.Forms
         {
             var classId = StudentComboBinder.TryGetSelectedInt(cboClass);
             StudentComboBinder.Bind(cboStudent, _lookup, txtStudentSearch.Text, classId);
+
+            var count = cboStudent.Items.Count;
+            var classLabel = classId is int id
+                ? (_classes.FirstOrDefault(c => c.ClassId == id)?.ClassName ?? $"Class {id}")
+                : "All Classes";
+            lblSearchHint.Text = count == 0
+                ? $"No students in {classLabel} match this search."
+                : $"Showing {count} student(s) · {classLabel}. Format: REG — Name (Class · Roll).";
         }
 
         private void txtStudentSearch_TextChanged(object? sender, EventArgs e)

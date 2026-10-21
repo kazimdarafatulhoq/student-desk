@@ -14,6 +14,7 @@ namespace StudentManagement.Desktop.Forms
         private ComboBox cboStudent;
         private Label lblClassFilter;
         private ComboBox cboClass;
+        private Label lblSearchHint;
         private Panel pnlBio;
         private Label lblBioName;
         private Label lblBioReg;
@@ -77,6 +78,7 @@ namespace StudentManagement.Desktop.Forms
             this.cboStudent = new System.Windows.Forms.ComboBox();
             this.lblClassFilter = new System.Windows.Forms.Label();
             this.cboClass = new System.Windows.Forms.ComboBox();
+            this.lblSearchHint = new System.Windows.Forms.Label();
             this.pnlBio = new System.Windows.Forms.Panel();
             this.lblBioName = new System.Windows.Forms.Label();
             this.lblBioReg = new System.Windows.Forms.Label();
@@ -142,9 +144,10 @@ namespace StudentManagement.Desktop.Forms
             this.pnlSearch.Controls.Add(this.cboStudent);
             this.pnlSearch.Controls.Add(this.lblClassFilter);
             this.pnlSearch.Controls.Add(this.cboClass);
+            this.pnlSearch.Controls.Add(this.lblSearchHint);
             this.pnlSearch.Location = new System.Drawing.Point(16, 50);
             this.pnlSearch.Name = "pnlSearch";
-            this.pnlSearch.Size = new System.Drawing.Size(960, 110);
+            this.pnlSearch.Size = new System.Drawing.Size(960, 120);
             this.pnlSearch.TabIndex = 1;
             this.pnlSearch.Tag = "card";
             // lblStudentSearch
@@ -180,9 +183,9 @@ namespace StudentManagement.Desktop.Forms
             this.lblClassFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
             this.lblClassFilter.Location = new System.Drawing.Point(560, 12);
             this.lblClassFilter.Name = "lblClassFilter";
-            this.lblClassFilter.Size = new System.Drawing.Size(80, 15);
+            this.lblClassFilter.Size = new System.Drawing.Size(120, 15);
             this.lblClassFilter.TabIndex = 3;
-            this.lblClassFilter.Text = "Class (filter)";
+            this.lblClassFilter.Text = "Class (optional filter)";
             // cboClass
             this.cboClass.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.cboClass.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -193,6 +196,14 @@ namespace StudentManagement.Desktop.Forms
             this.cboClass.Size = new System.Drawing.Size(380, 23);
             this.cboClass.TabIndex = 4;
             this.cboClass.SelectedIndexChanged += new System.EventHandler(this.cboClass_SelectedIndexChanged);
+            // lblSearchHint
+            this.lblSearchHint.AutoSize = true;
+            this.lblSearchHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
+            this.lblSearchHint.Location = new System.Drawing.Point(560, 70);
+            this.lblSearchHint.Name = "lblSearchHint";
+            this.lblSearchHint.Size = new System.Drawing.Size(200, 15);
+            this.lblSearchHint.TabIndex = 5;
+            this.lblSearchHint.Text = "Select a student from the list.";
             // pnlBio
             this.pnlBio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
             this.pnlBio.Controls.Add(this.lblBioName);
@@ -200,7 +211,7 @@ namespace StudentManagement.Desktop.Forms
             this.pnlBio.Controls.Add(this.lblBioClass);
             this.pnlBio.Controls.Add(this.lblBioPhone);
             this.pnlBio.Controls.Add(this.lblBioDue);
-            this.pnlBio.Location = new System.Drawing.Point(16, 174);
+            this.pnlBio.Location = new System.Drawing.Point(16, 184);
             this.pnlBio.Name = "pnlBio";
             this.pnlBio.Size = new System.Drawing.Size(960, 100);
             this.pnlBio.TabIndex = 2;

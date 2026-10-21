@@ -52,9 +52,7 @@ namespace StudentManagement.Desktop.Helpers
                 {
                     StudentId = s.StudentId,
                     ClassId = s.ClassId,
-                    Display = string.IsNullOrWhiteSpace(s.ClassName)
-                        ? $"{s.RegistrationNo} — {s.FullName}"
-                        : $"{s.RegistrationNo} — {s.FullName}  ({s.ClassName} · Roll {s.RollNumber})"
+                    Display = FormatDisplay(s)
                 })
                 .ToList();
 
@@ -95,6 +93,31 @@ namespace StudentManagement.Desktop.Helpers
             {
                 return null;
             }
+        }
+
+        /// <summary>REG-2026-0002 — Rahim Uddin (Class 7 · Roll 05)</summary>
+        public static string FormatDisplay(StudentDto s)
+        {
+            var reg = string.IsNullOrWhiteSpace(s.RegistrationNo) ? "—" : s.RegistrationNo.Trim();
+            var name = string.IsNullOrWhiteSpace(s.FullName) ? "—" : s.FullName.Trim();
+            var classLabel = FormatClassName(s.ClassName);
+            var roll = string.IsNullOrWhiteSpace(s.RollNumber) ? "—" : s.RollNumber.Trim();
+
+            if (string.IsNullOrWhiteSpace(classLabel) && (roll == "—" || string.IsNullOrWhiteSpace(s.RollNumber)))
+                return $"{reg} — {name}";
+
+            return $"{reg} — {name} ({classLabel} · Roll {roll})";
+        }
+
+        private static string FormatClassName(string? className)
+        {
+            var value = (className ?? string.Empty).Trim();
+            if (value.Length == 0)
+                return "Class —";
+            if (value.StartsWith("Class ", StringComparison.OrdinalIgnoreCase)
+                || value.Equals("Class", StringComparison.OrdinalIgnoreCase))
+                return value;
+            return $"Class {value}";
         }
     }
 }
