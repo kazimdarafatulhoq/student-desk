@@ -185,7 +185,7 @@ namespace StudentManagement.Desktop.Forms
             this.lblClassFilter.Name = "lblClassFilter";
             this.lblClassFilter.Size = new System.Drawing.Size(120, 15);
             this.lblClassFilter.TabIndex = 3;
-            this.lblClassFilter.Text = "Class (optional filter)";
+            this.lblClassFilter.Text = "Class (filter by class)";
             // cboClass
             this.cboClass.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.cboClass.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
