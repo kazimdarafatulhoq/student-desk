@@ -7,6 +7,7 @@ using StudentManagement.UserObjects.Enums;
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -55,12 +56,33 @@ namespace StudentManagement.Desktop.Forms
         private void WireOptionalFeeEvents()
         {
             foreach (TextBox box in GetOptionalFeeBoxes())
-                box.TextChanged += (s, e) => Recalc();
+                WireAmountBox(box);
 
-            // Fine / Waiver / Unit Tuition must also refresh the green total.
-            txtFine.TextChanged += (s, e) => Recalc();
-            txtWaiver.TextChanged += (s, e) => Recalc();
-            txtTuitionUnit.TextChanged += (s, e) => Recalc();
+            // Fine / Waiver / Unit Tuition must refresh the green total live.
+            WireAmountBox(txtFine);
+            WireAmountBox(txtWaiver);
+            WireAmountBox(txtTuitionUnit);
+        }
+
+        private void WireAmountBox(TextBox box)
+        {
+            box.TextChanged += (_, _) => Recalc();
+            box.Leave += (_, _) =>
+            {
+                if (string.IsNullOrWhiteSpace(box.Text))
+                    box.Text = "0";
+            };
+        }
+
+        private static decimal ParseAmount(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return 0;
+            if (decimal.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out var v))
+                return v;
+            if (decimal.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out v))
+                return v;
+            return 0;
         }
 
         private IEnumerable<TextBox> GetOptionalFeeBoxes()
@@ -111,7 +133,8 @@ namespace StudentManagement.Desktop.Forms
 
         private static void AddIfPositive(List<NamedFeeAmount> list, string name, TextBox box)
         {
-            if (decimal.TryParse(box.Text, out var amount) && amount > 0)
+            var amount = ParseAmount(box.Text);
+            if (amount > 0)
                 list.Add(new NamedFeeAmount { Name = name, Amount = amount });
         }
 
@@ -208,19 +231,19 @@ namespace StudentManagement.Desktop.Forms
             ApplyAutoTransportFee();
 
             var months = _monthChecks.Count(c => c.Checked);
-            _ = decimal.TryParse(txtTuitionUnit.Text, out var unit);
-            _ = decimal.TryParse(txtFine.Text, out var fine);
-            _ = decimal.TryParse(txtWaiver.Text, out var waiver);
+            var unit = ParseAmount(txtTuitionUnit.Text);
+            var fine = ParseAmount(txtFine.Text);
+            var waiver = ParseAmount(txtWaiver.Text);
             var otherFees = ReadOptionalFees();
             var otherTotal = otherFees.Sum(f => f.Amount);
             var tuition = unit * months;
+            // Total = Tuition + Other + Fine − Waiver
             var net = FeeManager.CalculateNetPayable(tuition, fine, waiver, otherTotal);
 
-            // Breakdown: Tuition + Other + Fine − Waiver = green total.
             var parts = new List<string> { $"Tuition: ৳ {tuition:N2}" };
             if (otherTotal > 0) parts.Add($"Other: ৳ {otherTotal:N2}");
             if (fine > 0) parts.Add($"Fine: ৳ {fine:N2}");
-            if (waiver > 0) parts.Add($"Waiver: ৳ {waiver:N2}");
+            if (waiver > 0) parts.Add($"Waiver: −৳ {waiver:N2}");
             lblTuitionTotal.Text = string.Join("  ·  ", parts);
             lblNetPayable.Text = $"৳ {net:N2}";
             lblNetPayable.ForeColor = UITheme.Success;
@@ -241,9 +264,9 @@ namespace StudentManagement.Desktop.Forms
             {
                 btnCollect.Enabled = false;
                 var periods = _monthChecks.Where(c => c.Checked).Select(c => c.Text).ToList();
-                _ = decimal.TryParse(txtTuitionUnit.Text, out var unit);
-                _ = decimal.TryParse(txtFine.Text, out var fine);
-                _ = decimal.TryParse(txtWaiver.Text, out var waiver);
+                var unit = ParseAmount(txtTuitionUnit.Text);
+                var fine = ParseAmount(txtFine.Text);
+                var waiver = ParseAmount(txtWaiver.Text);
                 var otherFees = ReadOptionalFees();
 
                 var result = await Fees.CollectAsync(new FeeCollectionRequest
