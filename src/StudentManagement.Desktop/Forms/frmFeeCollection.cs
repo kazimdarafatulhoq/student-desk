@@ -56,6 +56,11 @@ namespace StudentManagement.Desktop.Forms
         {
             foreach (TextBox box in GetOptionalFeeBoxes())
                 box.TextChanged += (s, e) => Recalc();
+
+            // Fine / Waiver / Unit Tuition must also refresh the green total.
+            txtFine.TextChanged += (s, e) => Recalc();
+            txtWaiver.TextChanged += (s, e) => Recalc();
+            txtTuitionUnit.TextChanged += (s, e) => Recalc();
         }
 
         private IEnumerable<TextBox> GetOptionalFeeBoxes()
@@ -211,10 +216,12 @@ namespace StudentManagement.Desktop.Forms
             var tuition = unit * months;
             var net = FeeManager.CalculateNetPayable(tuition, fine, waiver, otherTotal);
 
-            // Keep summary short (no transport note here — amount lives in Monthly Transport Fee box).
-            lblTuitionTotal.Text = otherTotal > 0
-                ? $"Tuition: ৳ {tuition:N2}  ·  Other: ৳ {otherTotal:N2}"
-                : $"Tuition: ৳ {tuition:N2}";
+            // Breakdown: Tuition + Other + Fine − Waiver = green total.
+            var parts = new List<string> { $"Tuition: ৳ {tuition:N2}" };
+            if (otherTotal > 0) parts.Add($"Other: ৳ {otherTotal:N2}");
+            if (fine > 0) parts.Add($"Fine: ৳ {fine:N2}");
+            if (waiver > 0) parts.Add($"Waiver: ৳ {waiver:N2}");
+            lblTuitionTotal.Text = string.Join("  ·  ", parts);
             lblNetPayable.Text = $"৳ {net:N2}";
             lblNetPayable.ForeColor = UITheme.Success;
         }
