@@ -75,7 +75,7 @@ namespace StudentManagement.Desktop.Forms
                 : "All Classes";
             lblSearchHint.Text = count == 0
                 ? $"No students in {classLabel} match this search."
-                : $"Showing {count} student(s) · {classLabel}. Format: REG — Name (Class · Roll).";
+                : $"Showing {count} · {classLabel}. List: REG — Name (Class · Roll).";
         }
 
         private void txtStudentSearch_TextChanged(object? sender, EventArgs e)

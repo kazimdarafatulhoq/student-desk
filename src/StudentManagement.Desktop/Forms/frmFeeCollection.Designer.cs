@@ -137,8 +137,8 @@ namespace StudentManagement.Desktop.Forms
             this.lblTitle.Size = new System.Drawing.Size(200, 25);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Fee Collection Counter";
-            // pnlSearch
-            this.pnlSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
+            // pnlSearch — same Class / Name / REG / Roll picker as Admit Card
+            this.pnlSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(14)))), ((int)(((byte)(20)))));
             this.pnlSearch.Controls.Add(this.lblStudentSearch);
             this.pnlSearch.Controls.Add(this.txtStudentSearch);
             this.pnlSearch.Controls.Add(this.cboStudent);
@@ -147,13 +147,13 @@ namespace StudentManagement.Desktop.Forms
             this.pnlSearch.Controls.Add(this.lblSearchHint);
             this.pnlSearch.Location = new System.Drawing.Point(16, 50);
             this.pnlSearch.Name = "pnlSearch";
-            this.pnlSearch.Size = new System.Drawing.Size(960, 120);
+            this.pnlSearch.Size = new System.Drawing.Size(960, 130);
             this.pnlSearch.TabIndex = 1;
             this.pnlSearch.Tag = "card";
             // lblStudentSearch
             this.lblStudentSearch.AutoSize = true;
             this.lblStudentSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
-            this.lblStudentSearch.Location = new System.Drawing.Point(16, 12);
+            this.lblStudentSearch.Location = new System.Drawing.Point(20, 16);
             this.lblStudentSearch.Name = "lblStudentSearch";
             this.lblStudentSearch.Size = new System.Drawing.Size(250, 15);
             this.lblStudentSearch.TabIndex = 0;
@@ -162,7 +162,7 @@ namespace StudentManagement.Desktop.Forms
             this.txtStudentSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.txtStudentSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtStudentSearch.ForeColor = System.Drawing.Color.White;
-            this.txtStudentSearch.Location = new System.Drawing.Point(16, 34);
+            this.txtStudentSearch.Location = new System.Drawing.Point(20, 38);
             this.txtStudentSearch.Name = "txtStudentSearch";
             this.txtStudentSearch.PlaceholderText = "Type name, REG, phone, or roll…";
             this.txtStudentSearch.Size = new System.Drawing.Size(520, 23);
@@ -171,9 +171,11 @@ namespace StudentManagement.Desktop.Forms
             // cboStudent
             this.cboStudent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.cboStudent.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboStudent.DropDownHeight = 280;
+            this.cboStudent.DropDownWidth = 640;
             this.cboStudent.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.cboStudent.ForeColor = System.Drawing.Color.White;
-            this.cboStudent.Location = new System.Drawing.Point(16, 66);
+            this.cboStudent.Location = new System.Drawing.Point(20, 68);
             this.cboStudent.Name = "cboStudent";
             this.cboStudent.Size = new System.Drawing.Size(520, 23);
             this.cboStudent.TabIndex = 2;
@@ -181,37 +183,36 @@ namespace StudentManagement.Desktop.Forms
             // lblClassFilter
             this.lblClassFilter.AutoSize = true;
             this.lblClassFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
-            this.lblClassFilter.Location = new System.Drawing.Point(560, 12);
+            this.lblClassFilter.Location = new System.Drawing.Point(560, 16);
             this.lblClassFilter.Name = "lblClassFilter";
-            this.lblClassFilter.Size = new System.Drawing.Size(120, 15);
+            this.lblClassFilter.Size = new System.Drawing.Size(160, 15);
             this.lblClassFilter.TabIndex = 3;
-            this.lblClassFilter.Text = "Class (filter by class)";
+            this.lblClassFilter.Text = "Class (filter list by class)";
             // cboClass
             this.cboClass.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.cboClass.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboClass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.cboClass.ForeColor = System.Drawing.Color.White;
-            this.cboClass.Location = new System.Drawing.Point(560, 34);
+            this.cboClass.Location = new System.Drawing.Point(560, 38);
             this.cboClass.Name = "cboClass";
             this.cboClass.Size = new System.Drawing.Size(380, 23);
             this.cboClass.TabIndex = 4;
             this.cboClass.SelectedIndexChanged += new System.EventHandler(this.cboClass_SelectedIndexChanged);
             // lblSearchHint
-            this.lblSearchHint.AutoSize = true;
             this.lblSearchHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
             this.lblSearchHint.Location = new System.Drawing.Point(560, 70);
             this.lblSearchHint.Name = "lblSearchHint";
-            this.lblSearchHint.Size = new System.Drawing.Size(200, 15);
+            this.lblSearchHint.Size = new System.Drawing.Size(380, 40);
             this.lblSearchHint.TabIndex = 5;
-            this.lblSearchHint.Text = "Select a student from the list.";
+            this.lblSearchHint.Text = "List shows: REG — Name (Class · Roll). Pick a student to load fees.";
             // pnlBio
-            this.pnlBio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
+            this.pnlBio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(14)))), ((int)(((byte)(20)))));
             this.pnlBio.Controls.Add(this.lblBioName);
             this.pnlBio.Controls.Add(this.lblBioReg);
             this.pnlBio.Controls.Add(this.lblBioClass);
             this.pnlBio.Controls.Add(this.lblBioPhone);
             this.pnlBio.Controls.Add(this.lblBioDue);
-            this.pnlBio.Location = new System.Drawing.Point(16, 184);
+            this.pnlBio.Location = new System.Drawing.Point(16, 194);
             this.pnlBio.Name = "pnlBio";
             this.pnlBio.Size = new System.Drawing.Size(960, 100);
             this.pnlBio.TabIndex = 2;
@@ -257,7 +258,7 @@ namespace StudentManagement.Desktop.Forms
             this.pnlMatrix.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(13)))), ((int)(((byte)(20)))), ((int)(((byte)(48)))));
             this.pnlMatrix.Controls.Add(this.lblMonths);
             this.pnlMatrix.Controls.Add(this.flpMonths);
-            this.pnlMatrix.Location = new System.Drawing.Point(16, 288);
+            this.pnlMatrix.Location = new System.Drawing.Point(16, 308);
             this.pnlMatrix.Name = "pnlMatrix";
             this.pnlMatrix.Size = new System.Drawing.Size(960, 140);
             this.pnlMatrix.TabIndex = 3;
@@ -294,7 +295,7 @@ namespace StudentManagement.Desktop.Forms
             this.pnlOtherFees.Controls.Add(this.txtHostelFoodCharges);
             this.pnlOtherFees.Controls.Add(this.lblMiscellaneous);
             this.pnlOtherFees.Controls.Add(this.txtMiscellaneous);
-            this.pnlOtherFees.Location = new System.Drawing.Point(16, 444);
+            this.pnlOtherFees.Location = new System.Drawing.Point(16, 464);
             this.pnlOtherFees.Name = "pnlOtherFees";
             this.pnlOtherFees.Size = new System.Drawing.Size(960, 200);
             this.pnlOtherFees.TabIndex = 4;
@@ -446,7 +447,7 @@ namespace StudentManagement.Desktop.Forms
             this.pnlPay.Controls.Add(this.lblTuitionTotal);
             this.pnlPay.Controls.Add(this.lblNetPayable);
             this.pnlPay.Controls.Add(this.btnCollect);
-            this.pnlPay.Location = new System.Drawing.Point(16, 660);
+            this.pnlPay.Location = new System.Drawing.Point(16, 680);
             this.pnlPay.Name = "pnlPay";
             this.pnlPay.Size = new System.Drawing.Size(960, 180);
             this.pnlPay.TabIndex = 5;
