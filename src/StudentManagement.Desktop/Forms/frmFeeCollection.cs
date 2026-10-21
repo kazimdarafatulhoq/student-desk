@@ -23,6 +23,9 @@ namespace StudentManagement.Desktop.Forms
         private FeeManager Fees => _fees ??= new FeeManager();
         private StudentDto? _student;
         private List<CheckBox> _monthChecks = new();
+        private List<StudentDto> _lookup = new();
+        private List<ClassDto> _classes = new();
+        private bool _suppressStudentFilter;
 
         /// <summary>Parameterless constructor required by the WinForms designer.</summary>
         public frmFeeCollection()
@@ -34,6 +37,93 @@ namespace StudentManagement.Desktop.Forms
             BindPaymentMethods();
             BuildMonthMatrix();
             WireOptionalFeeEvents();
+            Load += async (_, _) => await LoadStudentLookupAsync();
+        }
+
+        private async Task LoadStudentLookupAsync()
+        {
+            if (DesignTime.IsActive)
+                return;
+
+            _suppressStudentFilter = true;
+            try
+            {
+                _lookup = (await Students.GetLookupAsync()).ToList();
+                _classes = (await Students.GetClassesAsync()).ToList();
+                _classes.Insert(0, new ClassDto { ClassId = 0, ClassName = "All Classes" });
+                cboClass.DisplayMember = nameof(ClassDto.ClassName);
+                cboClass.ValueMember = nameof(ClassDto.ClassId);
+                cboClass.DataSource = _classes;
+                RefreshStudentList();
+                cboStudent.SelectedIndex = -1;
+                ClearBio();
+            }
+            finally
+            {
+                _suppressStudentFilter = false;
+            }
+        }
+
+        private void RefreshStudentList()
+        {
+            var classId = StudentComboBinder.TryGetSelectedInt(cboClass);
+            StudentComboBinder.Bind(cboStudent, _lookup, txtStudentSearch.Text, classId);
+        }
+
+        private void txtStudentSearch_TextChanged(object? sender, EventArgs e)
+        {
+            if (_suppressStudentFilter) return;
+            RefreshStudentList();
+        }
+
+        private void cboClass_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_suppressStudentFilter) return;
+            RefreshStudentList();
+        }
+
+        private async void cboStudent_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_suppressStudentFilter || DesignTime.IsActive)
+                return;
+
+            var studentId = StudentComboBinder.TryGetSelectedInt(cboStudent);
+            if (studentId is null)
+            {
+                ClearBio();
+                Recalc();
+                return;
+            }
+
+            await SelectStudentAsync(studentId.Value);
+        }
+
+        private async Task SelectStudentAsync(int studentId)
+        {
+            try
+            {
+                _student = await Students.GetByIdAsync(studentId);
+                if (_student is null)
+                {
+                    ClearBio();
+                    Recalc();
+                    return;
+                }
+
+                lblBioName.Text = _student.FullName;
+                lblBioReg.Text = _student.RegistrationNo;
+                lblBioClass.Text = $"{_student.ClassName} / {_student.SectionName}  ·  Roll {_student.RollNumber}";
+                lblBioDue.Text = $"Net Due: ৳ {_student.NetDue:N2}";
+                lblBioDue.ForeColor = _student.NetDue > 0 ? UITheme.Danger : UITheme.Success;
+                lblBioPhone.Text = _student.GuardianPhone;
+                txtTuitionUnit.Text = _student.MonthlyTuitionFee.ToString("0.##");
+                ApplyAutoTransportFee();
+                Recalc();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Student Load Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BindPaymentMethods()
@@ -58,7 +148,6 @@ namespace StudentManagement.Desktop.Forms
             foreach (TextBox box in GetOptionalFeeBoxes())
                 WireAmountBox(box);
 
-            // Fine / Waiver / Unit Tuition must refresh the green total live.
             WireAmountBox(txtFine);
             WireAmountBox(txtWaiver);
             WireAmountBox(txtTuitionUnit);
@@ -119,7 +208,6 @@ namespace StudentManagement.Desktop.Forms
         private List<NamedFeeAmount> ReadOptionalFees()
         {
             var list = new List<NamedFeeAmount>();
-            // Names match frmFeeCollection designer labels and FeeCategories seed.
             AddIfPositive(list, "Registration Fee", txtRegistrationFee);
             AddIfPositive(list, "New Admission / Re-admission", txtAdmissionFee);
             AddIfPositive(list, "Monthly Transport Fee", txtTransportFee);
@@ -136,48 +224,6 @@ namespace StudentManagement.Desktop.Forms
             var amount = ParseAmount(box.Text);
             if (amount > 0)
                 list.Add(new NamedFeeAmount { Name = name, Amount = amount });
-        }
-
-        /// <summary>Enter in the search box runs Quick Search (same as the button).</summary>
-        private void txtSearch_KeyDown(object? sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter)
-                return;
-
-            e.SuppressKeyPress = true;
-            e.Handled = true;
-            btnFind.PerformClick();
-        }
-
-        private async void btnFind_Click(object? sender, EventArgs e)
-        {
-            if (DesignTime.IsActive)
-                return;
-
-            try
-            {
-                _student = await Students.FindQuickAsync(txtSearch.Text);
-                if (_student is null)
-                {
-                    ClearBio();
-                    MessageBox.Show("Student not found.", "Search", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                lblBioName.Text = _student.FullName;
-                lblBioReg.Text = _student.RegistrationNo;
-                lblBioClass.Text = $"{_student.ClassName} / {_student.SectionName}  ·  Roll {_student.RollNumber}";
-                lblBioDue.Text = $"Net Due: ৳ {_student.NetDue:N2}";
-                lblBioDue.ForeColor = _student.NetDue > 0 ? UITheme.Danger : UITheme.Success;
-                lblBioPhone.Text = _student.GuardianPhone;
-                txtTuitionUnit.Text = _student.MonthlyTuitionFee.ToString("0.##");
-                ApplyAutoTransportFee();
-                Recalc();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Search Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
 
         private void ClearBio()
@@ -237,7 +283,6 @@ namespace StudentManagement.Desktop.Forms
             var otherFees = ReadOptionalFees();
             var otherTotal = otherFees.Sum(f => f.Amount);
             var tuition = unit * months;
-            // Total = Tuition + Other + Fine − Waiver
             var net = FeeManager.CalculateNetPayable(tuition, fine, waiver, otherTotal);
 
             var parts = new List<string> { $"Tuition: ৳ {tuition:N2}" };
@@ -253,7 +298,7 @@ namespace StudentManagement.Desktop.Forms
         {
             if (_student is null)
             {
-                MessageBox.Show("Find a student first.", "Fee Collection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Select a student first.", "Fee Collection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -283,7 +328,6 @@ namespace StudentManagement.Desktop.Forms
                     CollectedByUserId = AppSession.Current?.UserId ?? 0
                 });
 
-                // Preview first (admit-card style), then Print Copy from the dialog.
                 using (var preview = new frmReceiptPreview(
                     result,
                     AppSession.InstitutionName,
@@ -292,7 +336,6 @@ namespace StudentManagement.Desktop.Forms
                     preview.ShowDialog(FindForm());
                 }
 
-                // After collect + receipt, clear the form for the next payment.
                 ClearFormAfterCollect();
             }
             catch (Exception ex)
@@ -307,8 +350,20 @@ namespace StudentManagement.Desktop.Forms
 
         private void ClearFormAfterCollect()
         {
-            txtSearch.Clear();
-            ClearBio();
+            _suppressStudentFilter = true;
+            try
+            {
+                txtStudentSearch.Clear();
+                if (cboClass.Items.Count > 0)
+                    cboClass.SelectedIndex = 0;
+                RefreshStudentList();
+                cboStudent.SelectedIndex = -1;
+                ClearBio();
+            }
+            finally
+            {
+                _suppressStudentFilter = false;
+            }
 
             foreach (var chk in _monthChecks)
                 chk.Checked = false;
@@ -332,7 +387,7 @@ namespace StudentManagement.Desktop.Forms
             lblNetPayable.Text = "৳ 0.00";
             lblNetPayable.ForeColor = UITheme.Success;
 
-            txtSearch.Focus();
+            txtStudentSearch.Focus();
         }
     }
 }
