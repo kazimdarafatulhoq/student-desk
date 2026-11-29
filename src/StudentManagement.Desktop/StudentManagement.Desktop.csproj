@@ -9,10 +9,30 @@
     <StartupObject>StudentManagement.Desktop.Program</StartupObject>
     <RootNamespace>StudentManagement.Desktop</RootNamespace>
     <AssemblyName>StudentManagement.Desktop</AssemblyName>
+    <Product>Student Desk</Product>
+    <Company>Fouzdarhat Safiria Dakhil Madrasah</Company>
+    <Authors>Fouzdarhat Safiria Dakhil Madrasah</Authors>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.*</ApplicationVersion>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <GenerateManifests>true</GenerateManifests>
+    <SignManifests>false</SignManifests>
+    <UseAppHost>true</UseAppHost>
     <!-- Helps Visual Studio attach the WinForms designer to SDK-style projects -->
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <EnableDefaultEmbeddedResourceItems>true</EnableDefaultEmbeddedResourceItems>
   </PropertyGroup>
+
+  <ItemGroup>
+    <BootstrapperPackage Include="Microsoft.NetCore.DesktopRuntime.5.0.x64">
+      <Visible>False</Visible>
+      <ProductName>.NET Desktop Runtime 5.0 (x64)</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\StudentManagement.BusinessLayer\StudentManagement.BusinessLayer.csproj" />
@@ -170,4 +190,15 @@
       <DependentUpon>frmAdmitCardPreview.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
+
+  <Target Name="LayoutClientInstaller" AfterTargets="Publish" Condition="'$(LayoutClientInstaller)' == 'true'">
+    <PropertyGroup>
+      <_PublishRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\artifacts\publish'))</_PublishRoot>
+      <_Payload>$([System.IO.Path]::GetFullPath('$(PublishDir)').TrimEnd('\').TrimEnd('/'))</_Payload>
+      <_SetupProj>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\StudentManagement.Setup\StudentManagement.Setup.csproj'))</_SetupProj>
+      <_Script>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\scripts\Layout-ClientPublish.ps1'))</_Script>
+    </PropertyGroup>
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(_Script)&quot; -PayloadDir &quot;$(_Payload)&quot; -PublishRoot &quot;$(_PublishRoot)&quot; -SetupProject &quot;$(_SetupProj)&quot; -ProductVersion &quot;$(Version)&quot;" />
+  </Target>
 </Project>
+
