@@ -24,6 +24,8 @@ namespace StudentManagement.Desktop.Forms
         private FeeManager? _fees;
         private FeeManager Fees => _fees ??= new FeeManager();
         private List<StudentDto> _lookup = new();
+        private List<ClassDto> _classes = new();
+        private bool _suppressStudentFilter;
         private LedgerSummaryDto? _summary;
         private IReadOnlyList<LedgerEntryDto> _entries = Array.Empty<LedgerEntryDto>();
 
@@ -42,21 +44,86 @@ namespace StudentManagement.Desktop.Forms
             if (DesignTime.IsActive)
                 return;
 
-            _lookup = (await Students.GetLookupAsync()).ToList();
-            cboStudent.DisplayMember = "Display";
-            cboStudent.ValueMember = nameof(StudentDto.StudentId);
-            cboStudent.DataSource = _lookup.Select(s => new
+            _suppressStudentFilter = true;
+            try
             {
-                s.StudentId,
-                Display = $"{s.RegistrationNo} — {s.FullName}"
-            }).ToList();
+                _lookup = (await Students.GetLookupAsync()).ToList();
+                _classes = (await Students.GetClassesAsync()).ToList();
+                _classes.Insert(0, new ClassDto { ClassId = 0, ClassName = "All Classes" });
+                cboClass.DisplayMember = nameof(ClassDto.ClassName);
+                cboClass.ValueMember = nameof(ClassDto.ClassId);
+                cboClass.DataSource = _classes;
+                RefreshStudentList();
+                cboStudent.SelectedIndex = -1;
+                ClearLedger();
+            }
+            finally
+            {
+                _suppressStudentFilter = false;
+            }
+        }
+
+        private void RefreshStudentList()
+        {
+            var classId = StudentComboBinder.TryGetSelectedInt(cboClass);
+            StudentComboBinder.Bind(cboStudent, _lookup, txtStudentSearch.Text, classId);
+
+            var count = cboStudent.Items.Count;
+            var classLabel = classId is int id
+                ? (_classes.FirstOrDefault(c => c.ClassId == id)?.ClassName ?? $"Class {id}")
+                : "All Classes";
+            lblSearchHint.Text = count == 0
+                ? $"No students in {classLabel} match this search."
+                : $"Showing {count} · {classLabel}. List: REG — Name (Class · Roll).";
+        }
+
+        private void txtStudentSearch_TextChanged(object? sender, EventArgs e)
+        {
+            if (_suppressStudentFilter) return;
+            RefreshStudentList();
+        }
+
+        private void txtStudentSearch_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            e.SuppressKeyPress = true;
+            e.Handled = true;
+            if (cboStudent.Items.Count > 0)
+                cboStudent.DroppedDown = true;
+        }
+
+        private void cboClass_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_suppressStudentFilter) return;
+            RefreshStudentList();
         }
 
         private async void cboStudent_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (cboStudent.SelectedValue is not int studentId)
+            if (_suppressStudentFilter || DesignTime.IsActive)
                 return;
-            await LoadLedgerAsync(studentId);
+
+            var studentId = StudentComboBinder.TryGetSelectedInt(cboStudent);
+            if (studentId is null)
+            {
+                ClearLedger();
+                return;
+            }
+
+            await LoadLedgerAsync(studentId.Value);
+        }
+
+        private void ClearLedger()
+        {
+            _summary = null;
+            _entries = Array.Empty<LedgerEntryDto>();
+            lblInvoiced.Text = "৳ 0.00";
+            lblPaid.Text = "৳ 0.00";
+            lblAdvance.Text = "৳ 0.00";
+            lblDue.Text = "৳ 0.00";
+            dgvLedger.Rows.Clear();
         }
 
         private async Task LoadLedgerAsync(int studentId)

@@ -7,8 +7,13 @@ namespace StudentManagement.Desktop.Forms
     {
         private System.ComponentModel.IContainer components = null;
         private Label lblTitle;
-        private Label lblSelect;
+        private Panel pnlSearch;
+        private Label lblStudentSearch;
+        private TextBox txtStudentSearch;
         private ComboBox cboStudent;
+        private Label lblClassFilter;
+        private ComboBox cboClass;
+        private Label lblSearchHint;
         private Panel cardInvoiced;
         private Panel cardPaid;
         private Panel cardAdvance;
@@ -47,8 +52,13 @@ namespace StudentManagement.Desktop.Forms
         {
             this.components = new System.ComponentModel.Container();
             this.lblTitle = new System.Windows.Forms.Label();
-            this.lblSelect = new System.Windows.Forms.Label();
+            this.pnlSearch = new System.Windows.Forms.Panel();
+            this.lblStudentSearch = new System.Windows.Forms.Label();
+            this.txtStudentSearch = new System.Windows.Forms.TextBox();
             this.cboStudent = new System.Windows.Forms.ComboBox();
+            this.lblClassFilter = new System.Windows.Forms.Label();
+            this.cboClass = new System.Windows.Forms.ComboBox();
+            this.lblSearchHint = new System.Windows.Forms.Label();
             this.cardInvoiced = new System.Windows.Forms.Panel();
             this.lblInvoicedTitle = new System.Windows.Forms.Label();
             this.lblInvoiced = new System.Windows.Forms.Label();
@@ -72,6 +82,7 @@ namespace StudentManagement.Desktop.Forms
             this.colLedStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnPrint = new System.Windows.Forms.Button();
             this.btnExport = new System.Windows.Forms.Button();
+            this.pnlSearch.SuspendLayout();
             this.cardInvoiced.SuspendLayout();
             this.cardPaid.SuspendLayout();
             this.cardAdvance.SuspendLayout();
@@ -90,32 +101,95 @@ namespace StudentManagement.Desktop.Forms
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Financial Ledger Statement";
             // 
-            // lblSelect
+            // pnlSearch — same Class / Name / REG / Roll picker as Fee Collection
             // 
-            this.lblSelect.AutoSize = true;
-            this.lblSelect.ForeColor = System.Drawing.Color.FromArgb(138, 147, 166);
-            this.lblSelect.Location = new System.Drawing.Point(16, 55);
-            this.lblSelect.Name = "lblSelect";
-            this.lblSelect.Size = new System.Drawing.Size(48, 15);
-            this.lblSelect.TabIndex = 1;
-            this.lblSelect.Text = "Student";
+            this.pnlSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(14)))), ((int)(((byte)(20)))));
+            this.pnlSearch.Controls.Add(this.lblStudentSearch);
+            this.pnlSearch.Controls.Add(this.txtStudentSearch);
+            this.pnlSearch.Controls.Add(this.cboStudent);
+            this.pnlSearch.Controls.Add(this.lblClassFilter);
+            this.pnlSearch.Controls.Add(this.cboClass);
+            this.pnlSearch.Controls.Add(this.lblSearchHint);
+            this.pnlSearch.Location = new System.Drawing.Point(16, 50);
+            this.pnlSearch.Name = "pnlSearch";
+            this.pnlSearch.Size = new System.Drawing.Size(960, 120);
+            this.pnlSearch.TabIndex = 1;
+            this.pnlSearch.Tag = "card";
+            // 
+            // lblStudentSearch
+            // 
+            this.lblStudentSearch.AutoSize = true;
+            this.lblStudentSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
+            this.lblStudentSearch.Location = new System.Drawing.Point(20, 12);
+            this.lblStudentSearch.Name = "lblStudentSearch";
+            this.lblStudentSearch.Size = new System.Drawing.Size(250, 15);
+            this.lblStudentSearch.TabIndex = 0;
+            this.lblStudentSearch.Text = "Student (search name / REG / phone / roll)";
+            // 
+            // txtStudentSearch
+            // 
+            this.txtStudentSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
+            this.txtStudentSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtStudentSearch.ForeColor = System.Drawing.Color.White;
+            this.txtStudentSearch.Location = new System.Drawing.Point(20, 34);
+            this.txtStudentSearch.Name = "txtStudentSearch";
+            this.txtStudentSearch.PlaceholderText = "Type name, REG, phone, or roll…";
+            this.txtStudentSearch.Size = new System.Drawing.Size(520, 23);
+            this.txtStudentSearch.TabIndex = 1;
+            this.txtStudentSearch.TextChanged += new System.EventHandler(this.txtStudentSearch_TextChanged);
+            this.txtStudentSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtStudentSearch_KeyDown);
             // 
             // cboStudent
             // 
+            this.cboStudent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.cboStudent.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboStudent.DropDownHeight = 280;
+            this.cboStudent.DropDownWidth = 640;
             this.cboStudent.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cboStudent.Location = new System.Drawing.Point(80, 52);
+            this.cboStudent.ForeColor = System.Drawing.Color.White;
+            this.cboStudent.Location = new System.Drawing.Point(20, 64);
             this.cboStudent.Name = "cboStudent";
-            this.cboStudent.Size = new System.Drawing.Size(420, 23);
+            this.cboStudent.Size = new System.Drawing.Size(520, 23);
             this.cboStudent.TabIndex = 2;
             this.cboStudent.SelectedIndexChanged += new System.EventHandler(this.cboStudent_SelectedIndexChanged);
+            // 
+            // lblClassFilter
+            // 
+            this.lblClassFilter.AutoSize = true;
+            this.lblClassFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
+            this.lblClassFilter.Location = new System.Drawing.Point(560, 12);
+            this.lblClassFilter.Name = "lblClassFilter";
+            this.lblClassFilter.Size = new System.Drawing.Size(160, 15);
+            this.lblClassFilter.TabIndex = 3;
+            this.lblClassFilter.Text = "Class (filter list by class)";
+            // 
+            // cboClass
+            // 
+            this.cboClass.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
+            this.cboClass.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboClass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cboClass.ForeColor = System.Drawing.Color.White;
+            this.cboClass.Location = new System.Drawing.Point(560, 34);
+            this.cboClass.Name = "cboClass";
+            this.cboClass.Size = new System.Drawing.Size(380, 23);
+            this.cboClass.TabIndex = 4;
+            this.cboClass.SelectedIndexChanged += new System.EventHandler(this.cboClass_SelectedIndexChanged);
+            // 
+            // lblSearchHint
+            // 
+            this.lblSearchHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(147)))), ((int)(((byte)(166)))));
+            this.lblSearchHint.Location = new System.Drawing.Point(560, 64);
+            this.lblSearchHint.Name = "lblSearchHint";
+            this.lblSearchHint.Size = new System.Drawing.Size(380, 40);
+            this.lblSearchHint.TabIndex = 5;
+            this.lblSearchHint.Text = "List shows: REG — Name (Class · Roll). Pick a student to load ledger.";
             // 
             // cardInvoiced
             // 
             this.cardInvoiced.BackColor = System.Drawing.Color.FromArgb(13, 20, 48);
             this.cardInvoiced.Controls.Add(this.lblInvoicedTitle);
             this.cardInvoiced.Controls.Add(this.lblInvoiced);
-            this.cardInvoiced.Location = new System.Drawing.Point(16, 95);
+            this.cardInvoiced.Location = new System.Drawing.Point(16, 184);
             this.cardInvoiced.Name = "cardInvoiced";
             this.cardInvoiced.Size = new System.Drawing.Size(220, 100);
             this.cardInvoiced.TabIndex = 3;
@@ -147,7 +221,7 @@ namespace StudentManagement.Desktop.Forms
             this.cardPaid.BackColor = System.Drawing.Color.FromArgb(13, 20, 48);
             this.cardPaid.Controls.Add(this.lblPaidTitle);
             this.cardPaid.Controls.Add(this.lblPaid);
-            this.cardPaid.Location = new System.Drawing.Point(250, 95);
+            this.cardPaid.Location = new System.Drawing.Point(250, 184);
             this.cardPaid.Name = "cardPaid";
             this.cardPaid.Size = new System.Drawing.Size(220, 100);
             this.cardPaid.TabIndex = 4;
@@ -179,7 +253,7 @@ namespace StudentManagement.Desktop.Forms
             this.cardAdvance.BackColor = System.Drawing.Color.FromArgb(13, 20, 48);
             this.cardAdvance.Controls.Add(this.lblAdvanceTitle);
             this.cardAdvance.Controls.Add(this.lblAdvance);
-            this.cardAdvance.Location = new System.Drawing.Point(484, 95);
+            this.cardAdvance.Location = new System.Drawing.Point(484, 184);
             this.cardAdvance.Name = "cardAdvance";
             this.cardAdvance.Size = new System.Drawing.Size(220, 100);
             this.cardAdvance.TabIndex = 5;
@@ -211,7 +285,7 @@ namespace StudentManagement.Desktop.Forms
             this.cardDue.BackColor = System.Drawing.Color.FromArgb(13, 20, 48);
             this.cardDue.Controls.Add(this.lblDueTitle);
             this.cardDue.Controls.Add(this.lblDue);
-            this.cardDue.Location = new System.Drawing.Point(718, 95);
+            this.cardDue.Location = new System.Drawing.Point(718, 184);
             this.cardDue.Name = "cardDue";
             this.cardDue.Size = new System.Drawing.Size(220, 100);
             this.cardDue.TabIndex = 6;
@@ -267,9 +341,9 @@ namespace StudentManagement.Desktop.Forms
             this.dgvLedger.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
             this.dgvLedger.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(18)))), ((int)(((byte)(40)))));
             this.dgvLedger.AlternatingRowsDefaultCellStyle.ForeColor = System.Drawing.Color.White;
-            this.dgvLedger.Location = new System.Drawing.Point(16, 220);
+            this.dgvLedger.Location = new System.Drawing.Point(16, 300);
             this.dgvLedger.Name = "dgvLedger";
-            this.dgvLedger.Size = new System.Drawing.Size(960, 320);
+            this.dgvLedger.Size = new System.Drawing.Size(960, 280);
             this.dgvLedger.TabIndex = 7;
             this.colDate.HeaderText = "Date";
             this.colDate.Name = "colDate";
@@ -315,7 +389,7 @@ namespace StudentManagement.Desktop.Forms
             // 
             // btnPrint
             // 
-            this.btnPrint.Location = new System.Drawing.Point(16, 555);
+            this.btnPrint.Location = new System.Drawing.Point(16, 595);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(150, 36);
             this.btnPrint.TabIndex = 8;
@@ -324,7 +398,7 @@ namespace StudentManagement.Desktop.Forms
             // 
             // btnExport
             // 
-            this.btnExport.Location = new System.Drawing.Point(180, 555);
+            this.btnExport.Location = new System.Drawing.Point(180, 595);
             this.btnExport.Name = "btnExport";
             this.btnExport.Size = new System.Drawing.Size(170, 36);
             this.btnExport.TabIndex = 9;
@@ -337,10 +411,9 @@ namespace StudentManagement.Desktop.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(9, 12, 23);
-            this.ClientSize = new System.Drawing.Size(1000, 620);
+            this.ClientSize = new System.Drawing.Size(1000, 650);
             this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblSelect);
-            this.Controls.Add(this.cboStudent);
+            this.Controls.Add(this.pnlSearch);
             this.Controls.Add(this.cardInvoiced);
             this.Controls.Add(this.cardPaid);
             this.Controls.Add(this.cardAdvance);
@@ -350,6 +423,8 @@ namespace StudentManagement.Desktop.Forms
             this.Controls.Add(this.btnExport);
             this.Name = "frmStudentLedger";
             this.Text = "Student Ledger";
+            this.pnlSearch.ResumeLayout(false);
+            this.pnlSearch.PerformLayout();
             this.cardInvoiced.ResumeLayout(false);
             this.cardInvoiced.PerformLayout();
             this.cardPaid.ResumeLayout(false);

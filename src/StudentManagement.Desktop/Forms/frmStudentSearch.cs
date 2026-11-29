@@ -79,6 +79,16 @@ namespace StudentManagement.Desktop.Forms
 
         private async void btnSearch_Click(object? sender, EventArgs e) => await SearchAsync();
 
+        private void txtQuery_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            e.SuppressKeyPress = true;
+            e.Handled = true;
+            btnSearch.PerformClick();
+        }
+
         private async Task SearchAsync()
         {
             if (DesignTime.IsActive)

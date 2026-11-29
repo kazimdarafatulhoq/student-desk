@@ -108,6 +108,7 @@ namespace StudentManagement.Desktop.Forms
             this.txtQuery.Name = "txtQuery";
             this.txtQuery.Size = new System.Drawing.Size(280, 23);
             this.txtQuery.TabIndex = 3;
+            this.txtQuery.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtQuery_KeyDown);
             this.btnSearch.Location = new System.Drawing.Point(726, 18);
             this.btnSearch.Name = "btnSearch";
             this.btnSearch.Size = new System.Drawing.Size(110, 34);
