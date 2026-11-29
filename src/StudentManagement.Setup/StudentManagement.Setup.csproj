@@ -5,13 +5,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>9.0</LangVersion>
     <RootNamespace>StudentManagement.Setup</RootNamespace>
     <AssemblyName>setup</AssemblyName>
     <Product>Student Desk Setup</Product>
     <Company>Fouzdarhat Safiria Dakhil Madrasah</Company>
     <Version>1.0.0</Version>
-    <ApplicationIcon />
-    <UseAppHost>true</UseAppHost>
+    <StartupObject>StudentManagement.Setup.Program</StartupObject>
   </PropertyGroup>
 </Project>

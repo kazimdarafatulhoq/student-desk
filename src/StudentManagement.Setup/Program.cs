@@ -19,7 +19,7 @@ namespace StudentManagement.Setup
 
             try
             {
-                var payload = FindLatestResources(AppContext.BaseDirectory);
+                var payload = FindLatestVersionFolder(AppContext.BaseDirectory);
                 var installDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "StudentDesk");
@@ -37,14 +37,14 @@ namespace StudentManagement.Setup
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    ex.Message + "\n\nKeep setup.exe, index.htm, and the Application Files folder together.",
+                    ex.Message + "\n\nKeep setup.exe, StudentManagement.Desktop.application, index.html, and the Application Files folder together.",
                     ProductName + " Setup",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private static string FindLatestResources(string setupDir)
+        private static string FindLatestVersionFolder(string setupDir)
         {
             var appFiles = Path.Combine(setupDir, "Application Files");
             if (!Directory.Exists(appFiles))
@@ -52,14 +52,29 @@ namespace StudentManagement.Setup
 
             var latest = Directory.GetDirectories(appFiles)
                 .Select(d => new DirectoryInfo(d))
-                .Where(d => Directory.Exists(Path.Combine(d.FullName, "Resources")))
-                .OrderByDescending(d => ParseRevision(d.Name))
+                .Select(d => new
+                {
+                    Dir = d,
+                    Payload = ResolvePayload(d)
+                })
+                .Where(x => x.Payload != null)
+                .OrderByDescending(x => ParseRevision(x.Dir.Name))
                 .FirstOrDefault();
 
             if (latest is null)
-                throw new DirectoryNotFoundException("No version folder with Resources was found under Application Files.");
+                throw new DirectoryNotFoundException("No version folder was found under Application Files.");
 
-            return Path.Combine(latest.FullName, "Resources");
+            return latest.Payload!;
+        }
+
+        private static string? ResolvePayload(DirectoryInfo versionDir)
+        {
+            var resources = Path.Combine(versionDir.FullName, "Resources");
+            if (File.Exists(Path.Combine(resources, ExeName)))
+                return resources;
+            if (File.Exists(Path.Combine(versionDir.FullName, ExeName)))
+                return versionDir.FullName;
+            return null;
         }
 
         private static int ParseRevision(string folderName)
